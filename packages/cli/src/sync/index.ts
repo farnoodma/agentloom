@@ -21,6 +21,7 @@ import {
   parseCommandsDir,
   renderCommandForProvider,
 } from "../core/commands.js";
+import { normalizeCodexConfigForToml } from "../core/codex.js";
 import {
   parseRulesDir,
   renderRuleForCursor,
@@ -1279,6 +1280,13 @@ function resolveCodexDeveloperInstructions(
     return providerConfig.developerInstructions.trim();
   }
 
+  if (
+    typeof providerConfig.developer_instructions === "string" &&
+    providerConfig.developer_instructions.trim() !== ""
+  ) {
+    return providerConfig.developer_instructions.trim();
+  }
+
   return agentBody.trimStart().trimEnd();
 }
 
@@ -1286,38 +1294,8 @@ function buildCodexRoleToml(
   developerInstructions: string,
   providerConfig: Record<string, unknown>,
 ): Record<string, unknown> {
-  const roleToml: Record<string, unknown> = {
-    developer_instructions: developerInstructions,
-  };
-
-  if (typeof providerConfig.model === "string") {
-    roleToml.model = providerConfig.model;
-  }
-
-  if (typeof providerConfig.reasoningEffort === "string") {
-    roleToml.model_reasoning_effort = providerConfig.reasoningEffort;
-  }
-
-  if (typeof providerConfig.reasoningSummary === "string") {
-    roleToml.model_reasoning_summary = providerConfig.reasoningSummary;
-  }
-
-  if (typeof providerConfig.verbosity === "string") {
-    roleToml.model_verbosity = providerConfig.verbosity;
-  }
-
-  if (typeof providerConfig.approvalPolicy === "string") {
-    roleToml.approval_policy = providerConfig.approvalPolicy;
-  }
-
-  if (typeof providerConfig.sandboxMode === "string") {
-    roleToml.sandbox_mode = providerConfig.sandboxMode;
-  }
-
-  if (typeof providerConfig.webSearch === "boolean") {
-    roleToml.web_search = providerConfig.webSearch;
-  }
-
+  const roleToml = normalizeCodexConfigForToml(providerConfig);
+  roleToml.developer_instructions = developerInstructions;
   return roleToml;
 }
 

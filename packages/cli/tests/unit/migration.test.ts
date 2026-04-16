@@ -1454,7 +1454,7 @@ Review changed files and summarize findings.
     );
     writeTextAtomic(
       path.join(paths.workspaceRoot, ".codex", "agents", "researcher.toml"),
-      `model = "gpt-5.4"\ndeveloper_instructions = "Use concise bullets."\nmodel_reasoning_effort = "low"\nmodel_reasoning_summary = "auto"\nmodel_verbosity = "high"\napproval_policy = "never"\nsandbox_mode = "workspace-write"\nweb_search = true\n`,
+      `model = "gpt-5.4"\ndeveloper_instructions = "Use concise bullets."\nmodel_reasoning_effort = "low"\nmodel_reasoning_summary = "auto"\nmodel_verbosity = "high"\napproval_policy = "never"\nsandbox_mode = "workspace-write"\nweb_search = true\napprovals_reviewer = "guardian_subagent"\n`,
     );
 
     const summary = await migrateProviderStateToCanonical({
@@ -1472,12 +1472,13 @@ Review changed files and summarize findings.
       "utf8",
     );
     expect(canonical).toContain("model: gpt-5.4");
-    expect(canonical).toContain("reasoningEffort: low");
-    expect(canonical).toContain("reasoningSummary: auto");
-    expect(canonical).toContain("verbosity: high");
-    expect(canonical).toContain("approvalPolicy: never");
-    expect(canonical).toContain("sandboxMode: workspace-write");
-    expect(canonical).toContain("webSearch: true");
+    expect(canonical).toContain("model_reasoning_effort: low");
+    expect(canonical).toContain("model_reasoning_summary: auto");
+    expect(canonical).toContain("model_verbosity: high");
+    expect(canonical).toContain("approval_policy: never");
+    expect(canonical).toContain("sandbox_mode: workspace-write");
+    expect(canonical).toContain("web_search: true");
+    expect(canonical).toContain("approvals_reviewer: guardian_subagent");
     expect(canonical).toContain("\n\nUse concise bullets.\n");
   });
 
