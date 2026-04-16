@@ -202,12 +202,23 @@ claude:
   model: sonnet
 codex:
   model: gpt-5-codex
-  reasoningEffort: medium
-  webSearch: true
+  model_reasoning_effort: medium
+  web_search: true
 ---
 
 You are a strict reviewer...
 ```
+
+For Codex, provider-native config keys are passed through to the generated
+`.codex/agents/<role>.toml` as a thin layer. Prefer Codex's native snake_case
+keys such as `approval_policy`, `approvals_reviewer`, or `web_search`. Existing
+camelCase aliases like `reasoningEffort` are still normalized for
+backward-compatibility.
+
+Current `codex-cli 0.121.0` exposes spawn-time controls such as `fork_context` and
+`fork_turns` only on the `spawn_agent` tool path, not in static role/config
+files, so Codex itself will warn or ignore them if you place them under
+`codex:` in canonical frontmatter today.
 
 ## Command schema
 

@@ -7,6 +7,10 @@ import matter from "gray-matter";
 import YAML from "yaml";
 import { buildAgentMarkdown, parseAgentsDir } from "./agents.js";
 import {
+  cloneCodexProviderConfig,
+  stripManagedCodexInstructionKeys,
+} from "./codex.js";
+import {
   normalizeCommandArgumentsForCanonical,
   parseCommandsDir,
 } from "./commands.js";
@@ -592,35 +596,9 @@ function readCodexProviderAgents(paths: ScopePaths): ProviderAgentRecord[] {
         ? roleEntry.description.trim()
         : roleName;
 
-    const providerConfig: Record<string, unknown> = {};
-    if (typeof roleToml.model === "string") {
-      providerConfig.model = roleToml.model;
-    }
-    if (typeof roleToml.model_reasoning_effort === "string") {
-      providerConfig.reasoningEffort = roleToml.model_reasoning_effort;
-    }
-    if (typeof roleToml.model_reasoning_summary === "string") {
-      providerConfig.reasoningSummary = roleToml.model_reasoning_summary;
-    }
-    if (typeof roleToml.model_verbosity === "string") {
-      providerConfig.verbosity = roleToml.model_verbosity;
-    }
-    if (typeof roleToml.approval_policy === "string") {
-      providerConfig.approvalPolicy = roleToml.approval_policy;
-    }
-    if (typeof roleToml.sandbox_mode === "string") {
-      providerConfig.sandboxMode = roleToml.sandbox_mode;
-    }
-    if (typeof roleToml.web_search === "boolean") {
-      providerConfig.webSearch = roleToml.web_search;
-    }
-    if (
-      typeof providerConfig.webSearch !== "boolean" &&
-      isObject(roleToml.tools) &&
-      typeof roleToml.tools.web_search === "boolean"
-    ) {
-      providerConfig.webSearch = roleToml.tools.web_search;
-    }
+    const providerConfig = stripManagedCodexInstructionKeys(
+      cloneCodexProviderConfig(roleToml),
+    );
 
     records.push({
       provider: "codex",

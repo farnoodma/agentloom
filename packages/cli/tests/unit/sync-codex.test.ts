@@ -117,6 +117,86 @@ describe("codex sync", () => {
     );
   });
 
+  it("passes through arbitrary codex role-file keys without a hardcoded allowlist", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "agentloom-sync-"));
+    tempDirs.push(root);
+
+    const agentsDir = path.join(root, ".agents", "agents");
+    ensureDir(agentsDir);
+
+    writeTextAtomic(
+      path.join(agentsDir, "researcher.md"),
+      `---\nname: researcher\ndescription: Research specialist\ncodex:\n  model: gpt-5.4-mini\n  approvals_reviewer: guardian_subagent\n  approval_policy:\n    granular:\n      request_permissions: true\n      sandbox_approval: false\n---\n\nUse structured bullet points.\n`,
+    );
+
+    const paths = buildScopePaths(root, "local");
+
+    await syncFromCanonical({
+      paths,
+      providers: ["codex"],
+      yes: true,
+      nonInteractive: true,
+    });
+
+    const roleTomlPath = path.join(root, ".codex", "agents", "researcher.toml");
+    const roleToml = TOML.parse(fs.readFileSync(roleTomlPath, "utf8")) as {
+      model?: string;
+      developer_instructions?: string;
+      approvals_reviewer?: string;
+      approval_policy?: {
+        granular?: {
+          request_permissions?: boolean;
+          sandbox_approval?: boolean;
+        };
+      };
+    };
+
+    expect(roleToml.model).toBe("gpt-5.4-mini");
+    expect(roleToml.developer_instructions).toBe(
+      "Use structured bullet points.",
+    );
+    expect(roleToml.approvals_reviewer).toBe("guardian_subagent");
+    expect(roleToml.approval_policy?.granular).toEqual({
+      request_permissions: true,
+      sandbox_approval: false,
+    });
+  });
+
+  it("does not hardcode a denylist for codex keys like fork_context or fork_turns", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "agentloom-sync-"));
+    tempDirs.push(root);
+
+    const agentsDir = path.join(root, ".agents", "agents");
+    ensureDir(agentsDir);
+
+    writeTextAtomic(
+      path.join(agentsDir, "researcher.md"),
+      `---\nname: researcher\ndescription: Research specialist\ncodex:\n  model: gpt-5.4-mini\n  fork_context: false\n  fork_turns: none\n---\n\nUse structured bullet points.\n`,
+    );
+
+    const paths = buildScopePaths(root, "local");
+
+    await syncFromCanonical({
+      paths,
+      providers: ["codex"],
+      yes: true,
+      nonInteractive: true,
+    });
+
+    const roleTomlPath = path.join(root, ".codex", "agents", "researcher.toml");
+    const roleToml = TOML.parse(fs.readFileSync(roleTomlPath, "utf8")) as {
+      fork_context?: boolean;
+      fork_turns?: string;
+      developer_instructions?: string;
+    };
+
+    expect(roleToml.fork_context).toBe(false);
+    expect(roleToml.fork_turns).toBe("none");
+    expect(roleToml.developer_instructions).toBe(
+      "Use structured bullet points.",
+    );
+  });
+
   it("removes codex role config when codex provider is disabled", async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "agentloom-sync-"));
     tempDirs.push(root);

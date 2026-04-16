@@ -465,8 +465,8 @@ claude:
   model: sonnet
 codex:
   model: gpt-5-codex
-  reasoningEffort: medium
-  webSearch: true
+  model_reasoning_effort: medium
+  web_search: true
 ---
 
 You are a strict code reviewer. Check for:
@@ -477,9 +477,19 @@ You are a strict code reviewer. Check for:
 
             <Prose>
               Provider-specific blocks (<InlineCode>claude:</InlineCode>,{" "}
-              <InlineCode>codex:</InlineCode>, etc.) let you tune model,
-              reasoning effort, and other settings per tool without duplicating
-              the prompt.
+              <InlineCode>codex:</InlineCode>, etc.) let you tune model and
+              other settings per tool without duplicating the prompt. Codex
+              config is passed through as a thin layer, so native snake_case
+              keys like <InlineCode>approval_policy</InlineCode>,{" "}
+              <InlineCode>approvals_reviewer</InlineCode>, and{" "}
+              <InlineCode>web_search</InlineCode> work directly. Existing
+              camelCase aliases are still normalized for backward
+              compatibility. Spawn-time controls like{" "}
+              <InlineCode>fork_context</InlineCode> and{" "}
+              <InlineCode>fork_turns</InlineCode> are not part of current
+              Codex static per-role schemas, though, so current Codex itself
+              will warn or ignore them if you place them under{" "}
+              <InlineCode>codex:</InlineCode> today.
             </Prose>
           </section>
 
