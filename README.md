@@ -1,3 +1,5 @@
+
+
 # agentloom
 
 **Write your agents once. Use them everywhere.**
@@ -20,6 +22,8 @@ That's it. Agentloom detects your existing provider configs, migrates them into 
 - **No lock-in** — switch tools tomorrow and your agents come with you.
 
 ## Quick start
+
+Requires Node.js 20 or later.
 
 ```bash
 # initialize and sync to your tools
